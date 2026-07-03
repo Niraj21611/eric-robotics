@@ -4,7 +4,7 @@ import * as React from 'react';
 import { CameraStreamConfig, PointCloudConfig, PointCloudStats } from '../../types';
 import { Card, CardHeader, CardContent } from '../ui/card';
 import { MiniCameraPreview } from './mini-camera-preview';
-import { CameraViewport } from './camera-viewport';
+import { CameraPanel as CameraPlayer } from './CameraPanel';
 import { CanvasWrapper } from '../point-cloud/canvas-wrapper';
 import { DEFAULT_CAMERA_FEEDS } from '../../constants/camera';
 import { Video, Cpu } from 'lucide-react';
@@ -79,8 +79,9 @@ export function CameraPanel({
         {/* Central Display deck */}
         <div className="flex-1 relative min-h-[320px]">
           {activeTab === 'camera' && selectedFeed ? (
-            <CameraViewport
-              feed={selectedFeed}
+            <CameraPlayer
+              src={selectedFeed.sourceUrl}
+              cameraName={selectedFeed.name}
               className="w-full h-full border-none shadow-none min-h-0 bg-transparent"
             />
           ) : (
