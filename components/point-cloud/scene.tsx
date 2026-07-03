@@ -1,45 +1,59 @@
 'use client';
 
 import * as React from 'react';
+import { useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { PCDViewer } from './pcd-viewer';
-import { PointCloudConfig, PointCloudStats } from '../../types';
+import * as THREE from 'three';
 
 interface SceneProps {
-  config: PointCloudConfig;
-  pcdUrl: string;
-  onStatsUpdate?: (stats: PointCloudStats) => void;
+  points: THREE.Points | null;
+  gridVisible?: boolean;
+  axesVisible?: boolean;
+  controlsRef: React.RefObject<any>;
 }
 
-export function Scene({ config, pcdUrl, onStatsUpdate }: SceneProps) {
+export function Scene({
+  points,
+  gridVisible = true,
+  axesVisible = true,
+  controlsRef,
+}: SceneProps) {
+  const { camera } = useThree();
+
+  // Adjust camera to look at center when points are loaded
+  React.useEffect(() => {
+    if (points) {
+      camera.lookAt(new THREE.Vector3(0, 0, 0));
+    }
+  }, [points, camera]);
+
   return (
     <>
-      {/* Standard Scene Lighting */}
-      <ambientLight intensity={1.0} />
-      <pointLight position={[100, 100, 100]} intensity={1.5} />
+      {/* Lighting */}
+      <ambientLight intensity={0.9} />
+      <pointLight position={[50, 50, 50]} intensity={1.2} />
 
       {/* R3F Controls */}
       <OrbitControls
+        ref={controlsRef}
         enableDamping
         dampingFactor={0.05}
         makeDefault
-        autoRotate={config.autoRotate}
-        autoRotateSpeed={config.rotationSpeed * 5}
       />
 
-      {/* Grid helpers mapping coordinate spaces */}
-      {config.gridVisible && (
+      {/* Visual reference grid helpers */}
+      {gridVisible && (
         <gridHelper
-          args={[config.gridSize, config.gridDivisions, '#3f3f46', '#18181b']}
+          args={[20, 20, '#3f3f46', '#18181b']}
           position={[0, -0.01, 0]}
         />
       )}
 
-      {/* Visual RGB axes representation */}
-      {config.axesVisible && <axesHelper args={[5]} />}
+      {/* Coordinate axes */}
+      {axesVisible && <axesHelper args={[5]} />}
 
-      {/* Loader & Mesh components */}
-      <PCDViewer config={config} url={pcdUrl} onStatsUpdate={onStatsUpdate} />
+      {/* Render points primitives */}
+      {points && <primitive object={points} />}
     </>
   );
 }
