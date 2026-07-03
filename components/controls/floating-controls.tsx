@@ -5,25 +5,17 @@ import { ModeToggle } from './mode-toggle';
 import { MissionButton } from './mission-button';
 import { MovementController } from './movement-controller';
 import { ControlState } from '../../types/controls';
-import { RobotOperationMode } from '../../types/robot';
-import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 import { cn } from '../../lib/utils';
 
 interface FloatingControlsProps {
   controlState: ControlState;
   onScaleChange?: (type: 'linear' | 'angular', scale: number) => void;
-  onModeChange?: (mode: RobotOperationMode) => void;
-  missionStatus: 'idle' | 'running' | 'paused';
-  onMissionClick?: () => void;
   className?: string;
 }
 
 export function FloatingControls({
   controlState,
   onScaleChange,
-  onModeChange,
-  missionStatus,
-  onMissionClick,
   className,
 }: FloatingControlsProps) {
   return (
@@ -46,7 +38,7 @@ export function FloatingControls({
             <span className="text-[9px] font-mono text-zinc-500 uppercase tracking-wider">
               Autonomous
             </span>
-            <MissionButton status={missionStatus} onClick={onMissionClick} />
+            <MissionButton />
           </div>
           <MovementController
             controlState={controlState}

@@ -108,15 +108,6 @@ function DashboardDeck() {
               isEmergencyStopped: emergencyStop,
             }}
             onScaleChange={handleScaleChange}
-            onModeChange={(newMode) =>
-              setMode(newMode === 'autonomous' ? 'AUTO' : 'MANUAL')
-            }
-            missionStatus={
-              missionStatus.toLowerCase() as 'idle' | 'running' | 'paused'
-            }
-            onMissionClick={() =>
-              setMissionStatus(missionStatus === 'IDLE' ? 'RUNNING' : 'IDLE')
-            }
           />
         ) : undefined
       }
@@ -212,15 +203,6 @@ function DashboardDeck() {
                 isEmergencyStopped: emergencyStop,
               }}
               onScaleChange={handleScaleChange}
-              onModeChange={(newMode) =>
-                setMode(newMode === 'autonomous' ? 'AUTO' : 'MANUAL')
-              }
-              missionStatus={
-                missionStatus.toLowerCase() as 'idle' | 'running' | 'paused'
-              }
-              onMissionClick={() =>
-                setMissionStatus(missionStatus === 'IDLE' ? 'RUNNING' : 'IDLE')
-              }
             />
             <KeyboardHelp />
           </div>
