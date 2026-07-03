@@ -165,3 +165,10 @@ A short walk-through video is included inside the submission artifacts detailing
 2.  **Live RTSP/WebRTC Streams**: Connect camera panels to WebRTC media engines to decode low-latency (sub-100ms) H.264 robot camera streams.
 3.  **JWT Session Authentication**: Limit manual override controls to licensed robot operators using secure authentication.
 4.  **Spatial Mapping Database**: Record previous waypoint histories and map routes inside a time-series database (InfluxDB) for playback.
+
+
+## Details
+
+1. **Full Name**: Niraj Kshirsagar
+2. **Contact Number**: 9657875556
+3. **Email ID**: nirajkshirsagar72@gmail.com
