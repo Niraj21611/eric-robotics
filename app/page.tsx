@@ -123,7 +123,7 @@ function DashboardDeck() {
             <StatusPanel
               telemetry={{
                 connectionStatus: 'connected',
-                mode: (mode === 'AUTO' ? 'autonomous' : 'manual') as const,
+                mode: mode === 'AUTO' ? 'autonomous' : 'manual',
                 battery: {
                   ...battery,
                   temperature: 28,
