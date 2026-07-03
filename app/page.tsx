@@ -19,8 +19,20 @@ import {
 } from '../types';
 import { DEFAULT_POINT_CLOUD_CONFIG } from '../constants/pointcloud';
 import { ErrorBoundary } from '../components/common/error-boundary';
+import {
+  useBattery,
+  useSignalStrength,
+  useSystemHealth,
+  useKeyboardMovement,
+} from '../hooks';
 
 function DashboardDeck() {
+  // Activate background simulations and steering hooks
+  useBattery();
+  useSignalStrength();
+  useSystemHealth();
+  useKeyboardMovement();
+
   const [currentTab, setCurrentTab] = React.useState('dashboard');
 
   const {

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Shield } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
+import { useDashboardState } from '../../hooks/use-dashboard-state';
 import { ControlState } from '../../types/controls';
 import { cn } from '../../lib/utils';
 
@@ -20,6 +21,8 @@ export function MovementController({
   onScaleChange,
   className,
 }: MovementControllerProps) {
+  const { currentMovement } = useDashboardState();
+
   const triggerMovement = (linear: number, angular: number) => {
     if (controlState.isEmergencyStopped) return;
     const scaledLinear =
@@ -28,6 +31,17 @@ export function MovementController({
       angular * controlState.maxAngularSpeed * controlState.angularSpeedScale;
     onCommandSend?.(scaledLinear, scaledAngular);
   };
+
+  let directionText = 'Idle';
+  if (currentMovement.linear > 0) {
+    directionText = 'Forward';
+  } else if (currentMovement.linear < 0) {
+    directionText = 'Backward';
+  } else if (currentMovement.angular > 0) {
+    directionText = 'Left';
+  } else if (currentMovement.angular < 0) {
+    directionText = 'Right';
+  }
 
   return (
     <Card
@@ -38,7 +52,7 @@ export function MovementController({
     >
       <CardHeader className="py-2.5 px-4 border-b border-zinc-900/80 flex flex-row justify-between items-center space-y-0">
         <CardTitle className="text-[10px] uppercase font-mono tracking-widest text-zinc-350 font-bold">
-          Steering Control
+          Steering: {directionText}
         </CardTitle>
         <span className="text-[8px] font-mono uppercase bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded text-zinc-450">
           Source: {controlState.inputDevice}

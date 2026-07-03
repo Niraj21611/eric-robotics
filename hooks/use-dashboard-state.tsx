@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { toast } from 'sonner';
 
 export type DashboardMode = 'AUTO' | 'MANUAL';
 export type SystemHealthStatus = 'HEALTHY' | 'WARNING' | 'ERROR';
@@ -45,6 +46,18 @@ interface DashboardContextType extends DashboardState {
   setMovement: (linear: number, angular: number) => void;
   toggleEmergencyStop: () => void;
   resetMissionTimer: () => void;
+  setBattery: (
+    updater:
+      | Partial<BatteryState>
+      | ((prev: BatteryState) => Partial<BatteryState>)
+  ) => void;
+  setSignalStrength: (
+    updater:
+      | Partial<SignalState>
+      | ((prev: SignalState) => Partial<SignalState>)
+  ) => void;
+  setSystemStatus: (status: SystemHealthStatus) => void;
+  setFailsafeStatus: (status: FailsafeStatus) => void;
 }
 
 const DashboardContext = React.createContext<DashboardContextType | undefined>(
@@ -89,25 +102,71 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     };
   }, [state.missionStatus]);
 
-  const setMode = (mode: DashboardMode) => {
-    setState((prev) => ({ ...prev, mode }));
-  };
+  const setMode = React.useCallback((mode: DashboardMode) => {
+    setState((prev) => {
+      if (prev.emergencyStop) {
+        toast.error('E-Stop Active', {
+          description: 'Cannot toggle mode while emergency stop is active.',
+        });
+        return prev;
+      }
+      if (prev.mode !== mode) {
+        toast.success(`Mode Changed`, {
+          description: `Operating mode set to ${mode}`,
+        });
+      }
+      return { ...prev, mode };
+    });
+  }, []);
 
-  const setMissionStatus = (missionStatus: MissionStatus) => {
-    setState((prev) => ({ ...prev, missionStatus }));
-  };
+  const setMissionStatus = React.useCallback((missionStatus: MissionStatus) => {
+    setState((prev) => {
+      if (prev.emergencyStop) {
+        toast.error('E-Stop Active', {
+          description: 'Cannot launch mission while emergency stop is active.',
+        });
+        return prev;
+      }
+      if (prev.missionStatus !== missionStatus) {
+        if (missionStatus === 'RUNNING') {
+          toast.success('Mission Started', {
+            description: 'Autonomous waypoint flight plan is executing.',
+          });
+        } else if (missionStatus === 'IDLE') {
+          toast.info('Mission Terminated', {
+            description: 'Autonomous navigation reset to idle.',
+          });
+        }
+      }
+      return { ...prev, missionStatus };
+    });
+  }, []);
 
-  const setCameraMode = (cameraMode: 'HD' | 'LIDAR') => {
+  const setCameraMode = React.useCallback((cameraMode: 'HD' | 'LIDAR') => {
     setState((prev) => ({ ...prev, cameraMode }));
-  };
+  }, []);
 
-  const setMovement = (linear: number, angular: number) => {
-    setState((prev) => ({ ...prev, currentMovement: { linear, angular } }));
-  };
+  const setMovement = React.useCallback((linear: number, angular: number) => {
+    setState((prev) => {
+      if (prev.emergencyStop) {
+        return prev;
+      }
+      return { ...prev, currentMovement: { linear, angular } };
+    });
+  }, []);
 
-  const toggleEmergencyStop = () => {
+  const toggleEmergencyStop = React.useCallback(() => {
     setState((prev) => {
       const newEstop = !prev.emergencyStop;
+      if (newEstop) {
+        toast.error('Emergency Stop Activated', {
+          description: 'All system controllers locked. Motor drivers disabled.',
+        });
+      } else {
+        toast.success('Emergency Stop Cleared', {
+          description: 'System locks released. Teleoperation ready.',
+        });
+      }
       return {
         ...prev,
         emergencyStop: newEstop,
@@ -119,11 +178,55 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
           : prev.currentMovement,
       };
     });
-  };
+  }, []);
 
-  const resetMissionTimer = () => {
+  const resetMissionTimer = React.useCallback(() => {
     setState((prev) => ({ ...prev, missionTime: 0 }));
-  };
+  }, []);
+
+  const setBattery = React.useCallback(
+    (
+      updater:
+        | Partial<BatteryState>
+        | ((prev: BatteryState) => Partial<BatteryState>)
+    ) => {
+      setState((prev) => {
+        const nextVal =
+          typeof updater === 'function' ? updater(prev.battery) : updater;
+        return {
+          ...prev,
+          battery: { ...prev.battery, ...nextVal },
+        };
+      });
+    },
+    []
+  );
+
+  const setSignalStrength = React.useCallback(
+    (
+      updater:
+        | Partial<SignalState>
+        | ((prev: SignalState) => Partial<SignalState>)
+    ) => {
+      setState((prev) => {
+        const nextVal =
+          typeof updater === 'function' ? updater(prev.signalStrength) : updater;
+        return {
+          ...prev,
+          signalStrength: { ...prev.signalStrength, ...nextVal },
+        };
+      });
+    },
+    []
+  );
+
+  const setSystemStatus = React.useCallback((systemStatus: SystemHealthStatus) => {
+    setState((prev) => ({ ...prev, systemStatus }));
+  }, []);
+
+  const setFailsafeStatus = React.useCallback((failsafeStatus: FailsafeStatus) => {
+    setState((prev) => ({ ...prev, failsafeStatus }));
+  }, []);
 
   return (
     <DashboardContext.Provider
@@ -135,6 +238,10 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         setMovement,
         toggleEmergencyStop,
         resetMissionTimer,
+        setBattery,
+        setSignalStrength,
+        setSystemStatus,
+        setFailsafeStatus,
       }}
     >
       {children}

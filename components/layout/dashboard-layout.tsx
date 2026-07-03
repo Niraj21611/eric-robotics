@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { cn } from '../../lib/utils';
 
+import { useDashboardState } from '../../hooks/use-dashboard-state';
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
   sidebar: React.ReactNode;
@@ -18,8 +20,15 @@ export function DashboardLayout({
   floatingControls,
   className,
 }: DashboardLayoutProps) {
+  const { emergencyStop } = useDashboardState();
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-zinc-950 text-zinc-150 font-sans antialiased relative">
+    <div
+      className={cn(
+        'flex h-screen w-screen overflow-hidden bg-zinc-950 text-zinc-150 font-sans antialiased relative transition-colors duration-300',
+        emergencyStop && 'shadow-[inset_0_0_80px_rgba(239,68,68,0.22)]'
+      )}
+    >
       {/* Sidebar section (left panel) */}
       <div className="flex-shrink-0 z-20 h-full relative">
         {sidebar}

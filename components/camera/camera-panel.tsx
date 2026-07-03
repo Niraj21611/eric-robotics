@@ -75,22 +75,40 @@ export function CameraPanel({
         </span>
       </CardHeader>
 
-      <CardContent className="p-4 flex-1 flex flex-col space-y-4 min-h-0">
-        {/* Central Display deck */}
+      <CardContent className="p-4 flex-1 flex flex-col space-y-4 min-h-0 relative">
+        {/* Central Display deck with smooth cross-fade transitions */}
         <div className="flex-1 relative min-h-[320px]">
-          {activeTab === 'camera' && selectedFeed ? (
-            <CameraPlayer
-              src={selectedFeed.sourceUrl}
-              cameraName={selectedFeed.name}
-              className="w-full h-full border-none shadow-none min-h-0 bg-transparent"
-            />
-          ) : (
+          <div
+            className={cn(
+              'absolute inset-0 transition-all duration-500 ease-in-out',
+              activeTab === 'camera'
+                ? 'opacity-100 pointer-events-auto scale-100'
+                : 'opacity-0 pointer-events-none scale-98'
+            )}
+          >
+            {selectedFeed && (
+              <CameraPlayer
+                src={selectedFeed.sourceUrl}
+                cameraName={selectedFeed.name}
+                className="w-full h-full border-none shadow-none min-h-0 bg-transparent"
+              />
+            )}
+          </div>
+
+          <div
+            className={cn(
+              'absolute inset-0 transition-all duration-500 ease-in-out',
+              activeTab === 'lidar'
+                ? 'opacity-100 pointer-events-auto scale-100'
+                : 'opacity-0 pointer-events-none scale-98'
+            )}
+          >
             <CanvasWrapper
               config={pcConfig}
               pcdUrl="/pcd/warehouse.pcd"
               onStatsUpdate={pcStatsUpdate}
             />
-          )}
+          </div>
         </div>
 
         {/* Thumbnail Preview bar for secondary feeds */}

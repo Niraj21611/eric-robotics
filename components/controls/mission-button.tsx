@@ -1,51 +1,40 @@
 'use client';
 
 import * as React from 'react';
-import { Play, Pause } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
+import { useDashboardState } from '../../hooks/use-dashboard-state';
 
 interface MissionButtonProps {
-  status: 'idle' | 'running' | 'paused';
-  onClick?: () => void;
   className?: string;
 }
 
-export function MissionButton({
-  status,
-  onClick,
-  className,
-}: MissionButtonProps) {
+export function MissionButton({ className }: MissionButtonProps) {
+  const { missionStatus, setMissionStatus, emergencyStop } = useDashboardState();
+
+  const handleInitiate = () => {
+    if (emergencyStop || missionStatus === 'RUNNING') return;
+    setMissionStatus('RUNNING');
+  };
+
+  const isRunning = missionStatus === 'RUNNING';
+
   return (
     <Button
-      variant={status === 'running' ? 'outline' : 'glow'}
-      onClick={onClick}
+      variant={isRunning ? 'outline' : 'glow'}
+      onClick={handleInitiate}
+      disabled={emergencyStop || isRunning}
       className={cn(
-        'flex items-center space-x-1.5 h-8 font-mono text-[9px] uppercase cursor-pointer select-none border tracking-wider',
-        status === 'running'
-          ? 'border-zinc-700 hover:bg-zinc-800 text-zinc-300'
+        'flex items-center space-x-1.5 h-8 font-mono text-[9px] uppercase cursor-pointer select-none border tracking-wider disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200',
+        isRunning
+          ? 'border-zinc-800 bg-zinc-900/50 text-blue-400 font-semibold'
           : 'shadow-[0_0_12px_rgba(16,185,129,0.25)]',
         className
       )}
     >
-      {status === 'idle' && (
-        <>
-          <Play className="w-3 h-3 fill-current" />
-          <span>Start Mission</span>
-        </>
-      )}
-      {status === 'running' && (
-        <>
-          <Pause className="w-3 h-3" />
-          <span>Pause Mission</span>
-        </>
-      )}
-      {status === 'paused' && (
-        <>
-          <Play className="w-3 h-3 fill-current" />
-          <span>Resume Mission</span>
-        </>
-      )}
+      <Play className={cn('w-3 h-3', isRunning ? 'text-blue-400 fill-current animate-pulse' : 'fill-current')} />
+      <span>{isRunning ? 'Running...' : 'Initiate'}</span>
     </Button>
   );
 }

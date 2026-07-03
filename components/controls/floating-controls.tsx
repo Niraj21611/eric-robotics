@@ -37,7 +37,7 @@ export function FloatingControls({
         <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-300">
           Robot Controls
         </span>
-        <ModeToggle mode={controlState.inputDevice === 'none' ? 'autonomous' : 'manual'} onModeChange={onModeChange} />
+        <ModeToggle />
       </div>
 
       <div className="flex flex-col sm:flex-row lg:flex-col gap-3">
