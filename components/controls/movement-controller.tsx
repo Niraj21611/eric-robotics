@@ -7,6 +7,9 @@ import { Button } from '../ui/button';
 import { useDashboardState } from '../../hooks/use-dashboard-state';
 import { ControlState } from '../../types/controls';
 import { cn } from '../../lib/utils';
+import { motion } from 'framer-motion';
+
+const MotionButton = motion(Button);
 
 interface MovementControllerProps {
   controlState: ControlState;
@@ -61,32 +64,36 @@ export function MovementController({
       <CardContent className="p-4 space-y-4">
         {/* Onscreen Steering Controls */}
         <div className="flex flex-col items-center py-1">
-          <Button
+          <MotionButton
             variant="outline"
             size="icon"
             disabled={controlState.isEmergencyStopped}
             onMouseDown={() => triggerMovement(1, 0)}
             onMouseUp={() => triggerMovement(0, 0)}
             onMouseLeave={() => triggerMovement(0, 0)}
-            className="w-9 h-9 mb-1 cursor-pointer"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
+            className="w-9 h-9 mb-1 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-blue-500"
           >
             <ArrowUp className="w-4 h-4 text-zinc-300" />
-          </Button>
+          </MotionButton>
 
           <div className="flex space-x-1">
-            <Button
+            <MotionButton
               variant="outline"
               size="icon"
               disabled={controlState.isEmergencyStopped}
               onMouseDown={() => triggerMovement(0, 1)}
               onMouseUp={() => triggerMovement(0, 0)}
               onMouseLeave={() => triggerMovement(0, 0)}
-              className="w-9 h-9 cursor-pointer"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
+              className="w-9 h-9 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-blue-500"
             >
               <ArrowLeft className="w-4 h-4 text-zinc-300" />
-            </Button>
+            </MotionButton>
 
-            <div className="w-9 h-9 flex items-center justify-center border border-zinc-800 rounded bg-zinc-900 text-zinc-550 font-mono text-[9px] uppercase">
+            <div className="w-9 h-9 flex items-center justify-center border border-zinc-850 rounded bg-zinc-900 text-zinc-550 font-mono text-[9px] uppercase">
               {controlState.isEmergencyStopped ? (
                 <Shield className="w-4 h-4 text-red-500 animate-pulse" />
               ) : (
@@ -94,30 +101,34 @@ export function MovementController({
               )}
             </div>
 
-            <Button
+            <MotionButton
               variant="outline"
               size="icon"
               disabled={controlState.isEmergencyStopped}
               onMouseDown={() => triggerMovement(0, -1)}
               onMouseUp={() => triggerMovement(0, 0)}
               onMouseLeave={() => triggerMovement(0, 0)}
-              className="w-9 h-9 cursor-pointer"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
+              className="w-9 h-9 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-blue-500"
             >
               <ArrowRight className="w-4 h-4 text-zinc-300" />
-            </Button>
+            </MotionButton>
           </div>
 
-          <Button
+          <MotionButton
             variant="outline"
             size="icon"
             disabled={controlState.isEmergencyStopped}
             onMouseDown={() => triggerMovement(-1, 0)}
             onMouseUp={() => triggerMovement(0, 0)}
             onMouseLeave={() => triggerMovement(0, 0)}
-            className="w-9 h-9 mt-1 cursor-pointer"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
+            className="w-9 h-9 mt-1 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-blue-500"
           >
             <ArrowDown className="w-4 h-4 text-zinc-300" />
-          </Button>
+          </MotionButton>
         </div>
 
         {/* Speed Adjustment Sliders */}
