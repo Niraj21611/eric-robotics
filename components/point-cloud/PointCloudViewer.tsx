@@ -6,7 +6,7 @@ import { usePointCloud } from '../../hooks/usePointCloud';
 import { Loader } from './Loader';
 import { ErrorFallback } from './ErrorFallback';
 import { Controls } from './Controls';
-import { Scene } from './Scene';
+import { Scene } from './scene';
 import { cn } from '../../lib/utils';
 
 interface PointCloudViewerProps {

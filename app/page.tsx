@@ -133,7 +133,10 @@ function DashboardDeck() {
               telemetry={{
                 connectionStatus: 'connected',
                 mode: mode.toLowerCase() as any,
-                battery,
+                battery: {
+                  ...battery,
+                  temperature: 28,
+                },
                 movement: {
                   linearVelocity: currentMovement.linear,
                   angularVelocity: currentMovement.angular,
