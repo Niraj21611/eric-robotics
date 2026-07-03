@@ -3,3 +3,8 @@ export * from './card';
 export * from './badge';
 export * from './tooltip';
 export * from './toast';
+export * from './status-badge';
+export * from './status-dot';
+export * from './indicator';
+export * from './metric-card';
+export * from './icon-button';

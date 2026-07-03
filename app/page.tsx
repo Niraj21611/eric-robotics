@@ -8,14 +8,34 @@ import { CameraPanel } from '../components/camera/camera-panel';
 import { StatusPanel } from '../components/status/status-panel';
 import { FloatingControls } from '../components/controls/floating-controls';
 import { KeyboardHelp } from '../components/controls/keyboard-help';
-import { useRobotTelemetry } from '../hooks/use-robot-telemetry';
-import { PointCloudConfig, PointCloudStats, DiagnosticAlert, ControlState } from '../types';
-import { DEFAULT_POINT_CLOUD_CONFIG, DEFAULT_CONTROL_STATE } from '../constants';
+import {
+  DashboardProvider,
+  useDashboardState,
+} from '../hooks/use-dashboard-state';
+import {
+  PointCloudConfig,
+  PointCloudStats,
+  DiagnosticAlert,
+} from '../types';
+import { DEFAULT_POINT_CLOUD_CONFIG } from '../constants/pointcloud';
 import { ErrorBoundary } from '../components/common/error-boundary';
 
-export default function Home() {
+function DashboardDeck() {
   const [currentTab, setCurrentTab] = React.useState('dashboard');
-  const { telemetry, triggerEmergencyStop } = useRobotTelemetry();
+
+  const {
+    mode,
+    battery,
+    signalStrength,
+    systemStatus,
+    failsafeStatus,
+    missionStatus,
+    missionTime,
+    emergencyStop,
+    currentMovement,
+    setMode,
+    setMissionStatus,
+  } = useDashboardState();
 
   // Point cloud configuration state
   const [pcConfig, setPcConfig] = React.useState<PointCloudConfig>(
@@ -28,13 +48,7 @@ export default function Home() {
     renderFps: 60,
   });
 
-  // Controls state
-  const [controlState, setControlState] = React.useState<ControlState>({
-    ...DEFAULT_CONTROL_STATE,
-    inputDevice: 'keyboard',
-  });
-
-  // Mock list of logs to show diagnostic capability
+  // Mock diagnostics list
   const [logs, setLogs] = React.useState<DiagnosticAlert[]>([
     {
       id: '1',
@@ -60,37 +74,37 @@ export default function Home() {
     setLogs([]);
   };
 
-  const handleScaleChange = (type: 'linear' | 'angular', scale: number) => {
-    setControlState((prev) => ({
-      ...prev,
-      [`${type}SpeedScale`]: scale,
-    }));
-  };
-
-  const activeAlertsCount = logs.filter((log) => log.level === 'error' || log.level === 'critical').length;
+  const handleScaleChange = () => {};
 
   return (
     <DashboardLayout
       sidebar={
         <Sidebar currentTab={currentTab} onTabChange={setCurrentTab} />
       }
-      topStatusBar={
-        <TopStatusBar
-          telemetry={telemetry}
-          activeAlertsCount={activeAlertsCount}
-          onEmergencyStop={triggerEmergencyStop}
-          isEmergencyStopped={telemetry.mode === 'estop'}
-        />
-      }
+      topStatusBar={<TopStatusBar />}
       floatingControls={
-        currentTab === 'dashboard' || currentTab === 'pointcloud' ? (
+        currentTab === 'dashboard' ||
+        currentTab === 'pointcloud' ||
+        currentTab === 'camera' ? (
           <FloatingControls
             controlState={{
-              ...controlState,
-              isEmergencyStopped: telemetry.mode === 'estop',
+              inputDevice: mode === 'MANUAL' ? 'keyboard' : 'none',
+              maxLinearSpeed: 1.0,
+              maxAngularSpeed: 0.75,
+              linearSpeedScale: 0.5,
+              angularSpeedScale: 0.5,
+              isEmergencyStopped: emergencyStop,
             }}
             onScaleChange={handleScaleChange}
-            missionStatus="idle"
+            onModeChange={(newMode) =>
+              setMode(newMode === 'autonomous' ? 'AUTO' : 'MANUAL')
+            }
+            missionStatus={
+              missionStatus.toLowerCase() as 'idle' | 'running' | 'paused'
+            }
+            onMissionClick={() =>
+              setMissionStatus(missionStatus === 'IDLE' ? 'RUNNING' : 'IDLE')
+            }
           />
         ) : undefined
       }
@@ -104,14 +118,58 @@ export default function Home() {
               className="flex-1 min-h-[360px]"
             />
             <StatusPanel
-              telemetry={telemetry}
+              telemetry={{
+                connectionStatus: 'connected',
+                mode: mode.toLowerCase() as any,
+                battery,
+                movement: {
+                  linearVelocity: currentMovement.linear,
+                  angularVelocity: currentMovement.angular,
+                  position: { x: 0, y: 0, z: 0 },
+                  orientation: { roll: 0, pitch: 0, yaw: 0 },
+                },
+                system: {
+                  cpuUsage: 14.5,
+                  ramUsage: 38.2,
+                  diskUsage: 22.1,
+                  temperature: 35.8,
+                  uptime: 3600,
+                },
+                joints: [
+                  {
+                    name: 'base_yaw',
+                    angle: 0.0,
+                    temperature: 28.4,
+                    load: 0.05,
+                  },
+                  {
+                    name: 'shoulder_pitch',
+                    angle: 15.0,
+                    temperature: 29.1,
+                    load: 0.12,
+                  },
+                  {
+                    name: 'elbow_pitch',
+                    angle: -45.0,
+                    temperature: 31.0,
+                    load: 0.18,
+                  },
+                ],
+                ping: signalStrength.pingMs,
+              }}
               logs={logs}
               onClearLogs={handleClearLogs}
             />
           </div>
         )}
 
-        {currentTab === 'cameras' && (
+        {currentTab === 'map' && (
+          <div className="flex-1 flex flex-col min-h-0 bg-zinc-950 p-6 rounded-xl border border-zinc-900 justify-center items-center text-zinc-550 text-xs font-mono uppercase tracking-widest">
+            Spatial Navigation Maps Panel
+          </div>
+        )}
+
+        {currentTab === 'camera' && (
           <div className="flex-1 flex flex-col min-h-0">
             <CameraPanel
               pcConfig={pcConfig}
@@ -121,23 +179,9 @@ export default function Home() {
           </div>
         )}
 
-        {currentTab === 'pointcloud' && (
-          <div className="flex-1 flex flex-col min-h-0">
-            <CameraPanel
-              pcConfig={pcConfig}
-              pcStatsUpdate={setPcStats}
-              className="flex-1"
-            />
-          </div>
-        )}
-
-        {currentTab === 'diagnostics' && (
-          <div className="flex-1 flex flex-col min-h-0">
-            <StatusPanel
-              telemetry={telemetry}
-              logs={logs}
-              onClearLogs={handleClearLogs}
-            />
+        {currentTab === 'analytics' && (
+          <div className="flex-1 flex flex-col min-h-0 bg-zinc-950 p-6 rounded-xl border border-zinc-900 justify-center items-center text-zinc-550 text-xs font-mono uppercase tracking-widest">
+            Telemetry Diagnostics & Performance Charts
           </div>
         )}
 
@@ -145,16 +189,42 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl min-h-0">
             <FloatingControls
               controlState={{
-                ...controlState,
-                isEmergencyStopped: telemetry.mode === 'estop',
+                inputDevice: mode === 'MANUAL' ? 'keyboard' : 'none',
+                maxLinearSpeed: 1.0,
+                maxAngularSpeed: 0.75,
+                linearSpeedScale: 0.5,
+                angularSpeedScale: 0.5,
+                isEmergencyStopped: emergencyStop,
               }}
               onScaleChange={handleScaleChange}
-              missionStatus="idle"
+              onModeChange={(newMode) =>
+                setMode(newMode === 'autonomous' ? 'AUTO' : 'MANUAL')
+              }
+              missionStatus={
+                missionStatus.toLowerCase() as 'idle' | 'running' | 'paused'
+              }
+              onMissionClick={() =>
+                setMissionStatus(missionStatus === 'IDLE' ? 'RUNNING' : 'IDLE')
+              }
             />
             <KeyboardHelp />
           </div>
         )}
+
+        {currentTab === 'profile' && (
+          <div className="flex-1 flex flex-col min-h-0 bg-zinc-950 p-6 rounded-xl border border-zinc-900 justify-center items-center text-zinc-550 text-xs font-mono uppercase tracking-widest">
+            Operator Access Rights & Profile Config
+          </div>
+        )}
       </ErrorBoundary>
     </DashboardLayout>
+  );
+}
+
+export default function Home() {
+  return (
+    <DashboardProvider>
+      <DashboardDeck />
+    </DashboardProvider>
   );
 }
