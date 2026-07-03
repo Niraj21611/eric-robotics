@@ -19,6 +19,7 @@ import {
 } from '../types';
 import { DEFAULT_POINT_CLOUD_CONFIG } from '../constants/pointcloud';
 import { ErrorBoundary } from '../components/common/error-boundary';
+import { FloatingEmergencyStop } from '../components/controls/FloatingEmergencyStop';
 import {
   useBattery,
   useSignalStrength,
@@ -214,6 +215,7 @@ function DashboardDeck() {
           </div>
         )}
       </ErrorBoundary>
+      <FloatingEmergencyStop />
     </DashboardLayout>
   );
 }

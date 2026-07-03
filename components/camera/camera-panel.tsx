@@ -9,6 +9,7 @@ import { CanvasWrapper } from '../point-cloud/canvas-wrapper';
 import { DEFAULT_CAMERA_FEEDS } from '../../constants/camera';
 import { Video, Cpu } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface CameraPanelProps {
   feeds?: CameraStreamConfig[];
@@ -77,38 +78,75 @@ export function CameraPanel({
 
       <CardContent className="p-4 flex-1 flex flex-col space-y-4 min-h-0 relative">
         {/* Central Display deck with smooth cross-fade transitions */}
-        <div className="flex-1 relative min-h-[320px]">
-          <div
-            className={cn(
-              'absolute inset-0 transition-all duration-500 ease-in-out',
-              activeTab === 'camera'
-                ? 'opacity-100 pointer-events-auto scale-100'
-                : 'opacity-0 pointer-events-none scale-98'
-            )}
-          >
-            {selectedFeed && (
-              <CameraPlayer
-                src={selectedFeed.sourceUrl}
-                cameraName={selectedFeed.name}
-                className="w-full h-full border-none shadow-none min-h-0 bg-transparent"
-              />
-            )}
-          </div>
+        <div className="flex-1 relative min-h-[320px] overflow-hidden rounded-xl">
+          <AnimatePresence mode="wait">
+            {activeTab === 'camera' && selectedFeed ? (
+              <motion.div
+                key="camera-view"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.35, ease: 'easeInOut' }}
+                className="absolute inset-0 w-full h-full"
+              >
+                <CameraPlayer
+                  src={selectedFeed.sourceUrl}
+                  cameraName={selectedFeed.name}
+                  className="w-full h-full border-none shadow-none min-h-0 bg-transparent"
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="lidar-view"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.35, ease: 'easeInOut' }}
+                className="absolute inset-0 w-full h-full"
+              >
+                <CanvasWrapper
+                  config={pcConfig}
+                  pcdUrl="/pcd/warehouse.pcd"
+                  onStatsUpdate={pcStatsUpdate}
+                />
 
-          <div
-            className={cn(
-              'absolute inset-0 transition-all duration-500 ease-in-out',
-              activeTab === 'lidar'
-                ? 'opacity-100 pointer-events-auto scale-100'
-                : 'opacity-0 pointer-events-none scale-98'
+                {/* PIP Mini Camera Preview in the bottom left of point cloud */}
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4, duration: 0.3 }}
+                  className="absolute bottom-4 left-4 z-30"
+                >
+                  <button
+                    onClick={() => setActiveTab('camera')}
+                    className="relative block rounded-lg overflow-hidden h-16 w-28 bg-zinc-950/80 border border-zinc-800 hover:border-blue-500/60 shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-all duration-300 cursor-pointer active:scale-95 text-left group"
+                  >
+                    <video
+                      src={selectedFeed?.sourceUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="w-full h-full object-cover opacity-45 group-hover:opacity-65 transition-opacity duration-300"
+                    />
+                    <div className="absolute inset-0 bg-black/25 flex flex-col justify-end p-1.5 select-none pointer-events-none">
+                      <span className="text-[7.5px] font-mono font-bold tracking-widest text-zinc-300 uppercase leading-none truncate">
+                        Warehouse Cam
+                      </span>
+                      <span className="text-[5.5px] font-mono text-zinc-550 uppercase tracking-wider mt-0.5 group-hover:text-blue-400 transition-colors">
+                        Click to view feed
+                      </span>
+                    </div>
+                    {/* Tiny blinking LIVE indicator */}
+                    <span className="absolute top-1.5 right-1.5 flex h-1.5 w-1.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500" />
+                    </span>
+                  </button>
+                </motion.div>
+              </motion.div>
             )}
-          >
-            <CanvasWrapper
-              config={pcConfig}
-              pcdUrl="/pcd/warehouse.pcd"
-              onStatsUpdate={pcStatsUpdate}
-            />
-          </div>
+          </AnimatePresence>
         </div>
 
         {/* Thumbnail Preview bar for secondary feeds */}

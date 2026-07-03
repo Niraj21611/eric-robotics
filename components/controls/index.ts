@@ -5,3 +5,4 @@ export * from './mode-toggle';
 export * from './mission-button';
 export * from './movement-controller';
 export * from './floating-controls';
+export * from './FloatingEmergencyStop';
