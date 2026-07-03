@@ -1,12 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { DashboardShell } from '../components/layout/dashboard-shell';
+import { Sidebar } from '../components/sidebar/sidebar';
+import { TopStatusBar } from '../components/layout/top-status-bar';
+import { DashboardLayout } from '../components/layout/dashboard-layout';
+import { CameraPanel } from '../components/camera/camera-panel';
 import { StatusPanel } from '../components/status/status-panel';
-import { StreamGrid } from '../components/camera/stream-grid';
-import { CanvasWrapper } from '../components/point-cloud/canvas-wrapper';
-import { PointCloudControls } from '../components/point-cloud/point-cloud-controls';
-import { ControlPad } from '../components/controls/control-pad';
+import { FloatingControls } from '../components/controls/floating-controls';
 import { KeyboardHelp } from '../components/controls/keyboard-help';
 import { useRobotTelemetry } from '../hooks/use-robot-telemetry';
 import { PointCloudConfig, PointCloudStats, DiagnosticAlert, ControlState } from '../types';
@@ -15,7 +15,7 @@ import { ErrorBoundary } from '../components/common/error-boundary';
 
 export default function Home() {
   const [currentTab, setCurrentTab] = React.useState('dashboard');
-  const { telemetry } = useRobotTelemetry();
+  const { telemetry, triggerEmergencyStop } = useRobotTelemetry();
 
   // Point cloud configuration state
   const [pcConfig, setPcConfig] = React.useState<PointCloudConfig>(
@@ -60,46 +60,79 @@ export default function Home() {
     setLogs([]);
   };
 
+  const handleScaleChange = (type: 'linear' | 'angular', scale: number) => {
+    setControlState((prev) => ({
+      ...prev,
+      [`${type}SpeedScale`]: scale,
+    }));
+  };
+
+  const activeAlertsCount = logs.filter((log) => log.level === 'error' || log.level === 'critical').length;
+
   return (
-    <DashboardShell currentTab={currentTab} onTabChange={setCurrentTab}>
-      <ErrorBoundary name="Tab Panel Boundary">
-        {currentTab === 'dashboard' && (
-          <StatusPanel
-            telemetry={telemetry}
-            logs={logs}
-            onClearLogs={handleClearLogs}
+    <DashboardLayout
+      sidebar={
+        <Sidebar currentTab={currentTab} onTabChange={setCurrentTab} />
+      }
+      topStatusBar={
+        <TopStatusBar
+          telemetry={telemetry}
+          activeAlertsCount={activeAlertsCount}
+          onEmergencyStop={triggerEmergencyStop}
+          isEmergencyStopped={telemetry.mode === 'estop'}
+        />
+      }
+      floatingControls={
+        currentTab === 'dashboard' || currentTab === 'pointcloud' ? (
+          <FloatingControls
+            controlState={{
+              ...controlState,
+              isEmergencyStopped: telemetry.mode === 'estop',
+            }}
+            onScaleChange={handleScaleChange}
+            missionStatus="idle"
           />
+        ) : undefined
+      }
+    >
+      <ErrorBoundary name="Main Panel Boundary">
+        {currentTab === 'dashboard' && (
+          <div className="flex-1 flex flex-col space-y-6 min-h-0">
+            <CameraPanel
+              pcConfig={pcConfig}
+              pcStatsUpdate={setPcStats}
+              className="flex-1 min-h-[360px]"
+            />
+            <StatusPanel
+              telemetry={telemetry}
+              logs={logs}
+              onClearLogs={handleClearLogs}
+            />
+          </div>
         )}
 
         {currentTab === 'cameras' && (
           <div className="flex-1 flex flex-col min-h-0">
-            <StreamGrid />
+            <CameraPanel
+              pcConfig={pcConfig}
+              pcStatsUpdate={setPcStats}
+              className="flex-1"
+            />
           </div>
         )}
 
         {currentTab === 'pointcloud' && (
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-1 min-h-0">
-            <div className="lg:col-span-3 h-full flex flex-col min-h-[400px]">
-              <CanvasWrapper
-                config={pcConfig}
-                pcdUrl="/pcd/warehouse.pcd"
-                onStatsUpdate={setPcStats}
-              />
-            </div>
-            <div className="lg:col-span-1 space-y-4">
-              <PointCloudControls
-                config={pcConfig}
-                onChange={setPcConfig}
-                pointsCount={pcStats.pointsCount}
-                loadingProgress={pcStats.loadingProgress}
-              />
-              <KeyboardHelp />
-            </div>
+          <div className="flex-1 flex flex-col min-h-0">
+            <CameraPanel
+              pcConfig={pcConfig}
+              pcStatsUpdate={setPcStats}
+              className="flex-1"
+            />
           </div>
         )}
 
         {currentTab === 'diagnostics' && (
-          <div className="flex-1 flex flex-col space-y-4 min-h-0">
+          <div className="flex-1 flex flex-col min-h-0">
             <StatusPanel
               telemetry={telemetry}
               logs={logs}
@@ -109,20 +142,19 @@ export default function Home() {
         )}
 
         {currentTab === 'settings' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
-            <ControlPad
-              controlState={controlState}
-              onScaleChange={(type, val) =>
-                setControlState((prev) => ({
-                  ...prev,
-                  [`${type}SpeedScale`]: val,
-                }))
-              }
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl min-h-0">
+            <FloatingControls
+              controlState={{
+                ...controlState,
+                isEmergencyStopped: telemetry.mode === 'estop',
+              }}
+              onScaleChange={handleScaleChange}
+              missionStatus="idle"
             />
             <KeyboardHelp />
           </div>
         )}
       </ErrorBoundary>
-    </DashboardShell>
+    </DashboardLayout>
   );
 }
