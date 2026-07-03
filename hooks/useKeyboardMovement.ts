@@ -15,7 +15,7 @@ export function useKeyboardMovement() {
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (emergencyStop || mode === 'AUTO') return;
+      if (emergencyStop) return;
 
       const key = e.key.toLowerCase();
       if (

@@ -5,7 +5,10 @@ import { motion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 interface IconButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  extends Omit<
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    'onDrag' | 'onDragStart' | 'onDragEnd' | 'onAnimationStart'
+  > {
   icon: React.ReactNode;
   active?: boolean;
   label: string; // Required for ARIA accessibility
