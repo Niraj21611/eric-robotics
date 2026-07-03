@@ -9,13 +9,21 @@ import { Controls } from './Controls';
 import { Scene } from './scene';
 import { cn } from '../../lib/utils';
 
+import * as THREE from 'three';
+
+interface OrbitControlsRef {
+  target: THREE.Vector3;
+  object: THREE.Camera;
+  update: () => void;
+}
+
 interface PointCloudViewerProps {
   pcdUrl: string;
   className?: string;
 }
 
 export function PointCloudViewer({ pcdUrl, className }: PointCloudViewerProps) {
-  const controlsRef = React.useRef<any>(null);
+  const controlsRef = React.useRef<OrbitControlsRef>(null);
   const { points, isLoading, progress, error, retry } = usePointCloud(pcdUrl);
 
   const handleResetCamera = React.useCallback(() => {
